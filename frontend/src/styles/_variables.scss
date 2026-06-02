@@ -1,0 +1,86 @@
+// Theme colors (CSS custom properties), these change between dark and light mode for proper contrast
+// Use var(--name) in stylesheets, never hardcode these values
+
+:root {
+  // Backgrounds
+  --color-bg:           #0d1117;
+  --color-frame:        #161b22;
+  --color-inner:        #1c2130;
+
+  // Body text
+  --color-text:         #e6edf3;
+  --color-text-dim:     #8b949e;
+
+  // Headings
+  --color-h1:           #e6b422;
+  --color-h2:           #e6edf3;
+  --color-h3:           #e6edf3;
+
+  // Border
+  --color-border:       #30363d;
+
+  // Highlight
+  --color-yellow:       #e6b422;
+  --color-yellow-hover: #f0c84e;
+  --color-red:          #f85149;
+  --color-green:        #3fb950;
+}
+
+[data-theme="light"] {
+  // Backgrounds
+  --color-bg:           #f0f4f8;
+  --color-frame:        #e2e8f0;
+  --color-inner:        #ffffff;
+
+  // Body text
+  --color-text:         #1a2332;
+  --color-text-dim:     #64748b;
+
+  // Headings
+  --color-h1:           #b8860b;
+  --color-h2:           #1a2332;
+  --color-h3:           #1a2332;
+
+  // Border
+  --color-border:       #cbd5e1;
+
+  // Highlight (darker shades for contrast on light backgrounds)
+  --color-yellow:       #b8860b;
+  --color-yellow-hover: #c49a1a;
+  --color-red:          #cc2222;
+  --color-green:        #1a7f37;
+}
+
+
+// SCSS shorthands for the CSS custom properties above (optional, saves typing var(--name))
+$color-bg:           var(--color-bg);
+$color-frame:        var(--color-frame);
+$color-inner:        var(--color-inner);
+$color-text:         var(--color-text);
+$color-text-dim:     var(--color-text-dim);
+$color-h1:           var(--color-h1);
+$color-h2:           var(--color-h2);
+$color-h3:           var(--color-h3);
+$color-border:       var(--color-border);
+$color-yellow:       var(--color-yellow);
+$color-yellow-hover: var(--color-yellow-hover);
+$color-red:          var(--color-red);
+$color-green:        var(--color-green);
+
+
+// Values that never change with theme
+// Use $name in stylesheets
+
+// Typography
+$font-body:    system-ui, sans-serif;
+
+// Border radius
+$radius:       8px;
+$radius-large: 16px;
+
+// Spacing scale
+$space-xs:     0.25rem;
+$space-s:      0.5rem;
+$space-m:      1rem;
+$space-l:      1.5rem;
+$space-xl:     2rem;
