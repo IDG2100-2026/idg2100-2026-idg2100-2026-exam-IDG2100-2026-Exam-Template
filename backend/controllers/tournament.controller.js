@@ -1,0 +1,470 @@
+import Tournament from "../models/tournament.js";
+import Match from "../models/match.js";
+import { startMatch } from "./match.controller.js";
+import asyncHandler from "../utils/asyncHandler.js";
+import AppError from "../utils/AppError.js";
+import {
+    MIN_PLAYERS_TO_START_TOURNAMENT,
+    TOURNAMENT_ROUND_DELAY_MS,
+} from "../constants/tournament.constants.js";
+
+function shuffleArray(array) {
+  return [...array].sort(() => Math.random() - 0.5);
+}
+
+function createPairings(players, maxPlayersPerGame) {
+  const shuffledPlayers = shuffleArray(players);
+  const pairings = [];
+
+  for (let i = 0; i < shuffledPlayers.length; i += maxPlayersPerGame) {
+    pairings.push({
+      players: shuffledPlayers.slice(i, i + maxPlayersPerGame),
+      winner: null,
+      pointsAwarded: 0,
+      game: null,
+    });
+  }
+
+  return pairings;
+}
+
+async function getPopulatedTournament(id) {
+  return Tournament.findById(id)
+    .populate("players", "username elo")
+    .populate("author", "username")
+    .populate("winner", "username")
+    .populate("standings.player", "username elo")
+    .populate("rounds.pairings.players", "username elo")
+    .populate("rounds.pairings.winner", "username")
+    .populate("rounds.pairings.game");
+}
+
+export const getAllTournaments = asyncHandler(async (req, res) => {
+  const tournaments = await Tournament.find()
+    .sort({ startDate: 1 })
+    .populate("players", "username elo")
+    .populate("author", "username")
+    .populate("winner", "username");
+
+  res.status(200).json(tournaments);
+});
+
+export const getTournamentById = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const tournament = await getPopulatedTournament(id);
+
+    if (!tournament) {
+      throw new AppError("Tournament not found", 404);
+    }
+
+    res.status(200).json(tournament);
+  });
+
+
+
+export const joinTournament = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const userId = req.user._id.toString();
+
+    const tournament = await Tournament.findById(id);
+
+    if (!tournament) {
+        throw new AppError("Tournament not found", 404);
+    }
+
+    if (tournament.status !== "upcoming") {
+        throw new AppError("You can only join upcoming tournaments",400);
+    }
+
+    const alreadyJoined = tournament.players.some(
+      (playerId) => playerId.toString() === userId
+    );
+
+    if (alreadyJoined) {
+        throw new AppError(
+            "You have already joined this tournament", 400);
+    }
+
+    if (tournament.players.length >= tournament.maxPlayers) {
+        throw new AppError("Tournament is full", 400);
+    }
+
+    tournament.players.push(req.user._id);
+    await tournament.save();
+
+    const updatedTournament = await getPopulatedTournament(id);
+    res.status(200).json(updatedTournament);
+});
+
+
+
+
+export const leaveTournament = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const userId = req.user._id.toString();
+
+    const tournament = await Tournament.findById(id);
+
+    if (!tournament) {
+        throw new AppError("Tournament not found", 404);
+    }
+
+    const alreadyJoined = tournament.players.some(
+      (playerId) => playerId.toString() === userId
+    );
+
+    if (!alreadyJoined) {
+        throw new AppError("You have not joined this tournament", 400);
+    }
+
+    tournament.players = tournament.players.filter(
+      (playerId) => playerId.toString() !== userId
+    );
+
+    if (tournament.status === "upcoming") {
+      tournament.standings = tournament.standings.filter(
+        (standing) => standing.player.toString() !== userId
+      );
+    }
+
+    await tournament.save();
+
+    const updatedTournament = await getPopulatedTournament(id);
+    res.status(200).json(updatedTournament);
+});
+
+
+
+export const createTournament = asyncHandler(async (req, res) => {
+    const {
+      title,
+      description,
+      startDate,
+      gameVariant,
+      tournamentRounds,
+      buyIn,
+      maxPlayers,
+      trophy,
+      rules,
+      minElo,
+      maxElo,
+    } = req.body;
+
+    const tournament = await Tournament.create({
+      title,
+      description,
+      startDate,
+      gameVariant,
+      tournamentRounds,
+      buyIn,
+      maxPlayers,
+      trophy,
+      rules,
+      minElo,
+      maxElo,
+      players: [],
+      standings: [],
+      rounds: [],
+      currentRound: 0,
+      nextRoundStart: null,
+      winner: null,
+      status: "upcoming",
+      author: req.user._id,
+    });
+
+    const populatedTournament = await getPopulatedTournament(tournament._id);
+    res.status(201).json(populatedTournament);
+});
+
+
+
+
+export const updateTournament = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const updates = req.body;
+
+    const tournament = await Tournament.findById(id);
+
+    if (!tournament) {
+        throw new AppError("Tournament not found", 404);
+    }
+
+    if (updates.status === "ongoing") {
+        if (tournament.status !== "upcoming") {
+            throw new AppError("Only upcoming tournaments can be started", 400);
+        }
+
+    if (tournament.players.length < MIN_PLAYERS_TO_START_TOURNAMENT) {
+        throw new AppError("At least 2 players are required to start a tournament", 400);
+    }   
+
+      tournament.status = "ongoing";
+      tournament.startDate = new Date();
+      tournament.currentRound = 1;
+
+      // TODO before delivery: change this back to 1000 * 60 * 10
+      tournament.nextRoundStart = new Date(Date.now() + TOURNAMENT_ROUND_DELAY_MS);
+
+      tournament.standings = tournament.players.map((playerId) => ({
+        player: playerId,
+        points: 0,
+        wins: 0,
+        losses: 0,
+      }));
+
+      tournament.rounds = [
+        {
+          roundNumber: 1,
+          status: "active",
+          pairings: createPairings(
+            tournament.players,
+            tournament.gameVariant.maxPlayersPerGame
+          ),
+          startedAt: new Date(),
+          completedAt: null,
+        },
+      ];
+    } else {
+      const allowedUpdates = [
+        "title",
+        "description",
+        "startDate",
+        "gameVariant",
+        "tournamentRounds",
+        "buyIn",
+        "maxPlayers",
+        "trophy",
+        "rules",
+        "minElo",
+        "maxElo",
+        "status",
+      ];
+
+      allowedUpdates.forEach((field) => {
+        if (updates[field] !== undefined) {
+          tournament[field] = updates[field];
+        }
+      });
+    }
+
+    await tournament.save();
+
+    const updatedTournament = await getPopulatedTournament(id);
+
+    req.app
+    .get("io")
+    .to(`tournament:${id}`)
+    .emit("tournament:update", updatedTournament);
+
+    res.status(200).json(updatedTournament);
+});
+
+
+
+export const deleteTournament = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const tournament = await Tournament.findByIdAndDelete(id);
+
+  if (!tournament) {
+    throw new AppError("Tournament not found", 404);
+  }
+
+  res.status(200).json({ message: "Tournament deleted successfully" });
+});
+
+
+
+export const recordRoundResult = asyncHandler(async (req, res) => {
+    const { id, roundNumber } = req.params;
+    const { pairingId, winnerId } = req.body;
+
+    const tournament = await Tournament.findById(id);
+
+    if (!tournament) {
+        throw new AppError("Tournament not found", 404);
+    }
+
+    if (tournament.status !== "ongoing") {
+        throw new AppError("Tournament is not ongoing", 400);
+    }
+
+    const round = tournament.rounds.find(
+      (round) => round.roundNumber === Number(roundNumber)
+    );
+
+    if (!round) {
+        throw new AppError("Round not found", 404);
+    }
+
+    const pairing = round.pairings.id(pairingId);
+
+    if (!pairing) {
+        throw new AppError("Pairing not found", 404);
+    }
+
+    if (pairing.winner) {
+        throw new AppError("Result already recorded", 400);
+    }
+
+    pairing.winner = winnerId;
+    pairing.pointsAwarded = 3;
+
+    pairing.players.forEach((playerId) => {
+      const standing = tournament.standings.find(
+        (standing) => standing.player.toString() === playerId.toString()
+      );
+
+      if (!standing) return;
+
+      if (playerId.toString() === winnerId.toString()) {
+        standing.points += 3;
+        standing.wins += 1;
+      } else {
+        standing.losses += 1;
+      }
+    });
+
+    const allPairingsCompleted = round.pairings.every(
+      (pairing) => pairing.winner
+    );
+
+    if (allPairingsCompleted) {
+      round.status = "completed";
+      round.completedAt = new Date();
+
+      const hasMoreRounds =
+        tournament.currentRound < tournament.tournamentRounds;
+
+      if (hasMoreRounds) {
+        const nextRoundNumber = tournament.currentRound + 1;
+
+        tournament.currentRound = nextRoundNumber;
+        tournament.rounds.push({
+          roundNumber: nextRoundNumber,
+          status: "active",
+          pairings: createPairings(
+            tournament.players,
+            tournament.gameVariant.maxPlayersPerGame
+          ),
+          startedAt: new Date(),
+          completedAt: null,
+        });
+
+        // TODO before delivery: change this back to 1000 * 60 * 10
+        tournament.nextRoundStart = new Date(Date.now() + TOURNAMENT_ROUND_DELAY_MS);
+      } else {
+        tournament.status = "finished";
+        tournament.nextRoundStart = null;
+
+        const winnerStanding = [...tournament.standings].sort(
+          (a, b) => b.points - a.points
+        )[0];
+
+        if (winnerStanding) {
+          tournament.winner = winnerStanding.player;
+        }
+      }
+    }
+
+    await tournament.save();
+
+    const updatedTournament = await getPopulatedTournament(id);
+    res.status(200).json(updatedTournament);
+});
+
+
+export const createTournamentMatch = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const userId = req.user._id.toString();
+
+    const tournament = await Tournament.findById(id);
+
+   if (!tournament) {
+        throw new AppError("Tournament not found", 404);
+    }
+
+    if (tournament.status !== "ongoing") {
+        throw new AppError("Tournament is not ongoing", 400);
+    }
+
+    const round = tournament.rounds.find(
+      (round) => round.roundNumber === tournament.currentRound
+    );
+
+   if (!round) {
+        throw new AppError("Current round not found", 404);
+    } 
+
+    const pairing = round.pairings.find((pairing) =>
+      pairing.players.some((playerId) => playerId.toString() === userId)
+    );
+
+    if (!pairing) {
+        throw new AppError("You are not part of a pairing in this round", 403);
+    }
+
+    if (pairing.game) {
+      return res.status(200).json({
+        matchId: pairing.game,
+      });
+    }
+
+    const match = new Match({
+      players: pairing.players.map((playerId) => ({
+        userId: playerId,
+        isAnonymous: false,
+        dice: [],
+        held: [],
+        rollsLeft: 3,
+        roundWins: 0,
+      })),
+
+      maxPlayers: tournament.gameVariant.maxPlayersPerGame,
+      buyIn: tournament.buyIn,
+
+      variant: {
+        rounds: tournament.gameVariant.rounds,
+        straightsAllowed: tournament.gameVariant.straightsAllowed,
+        timeControl: tournament.gameVariant.timeControl,
+      },
+
+      tournamentId: tournament._id,
+      isAnonymousMatch: false,
+    });
+
+    startMatch(match);
+    await match.save();
+
+    const updateResult = await Tournament.updateOne(
+      { _id: tournament._id },
+      {
+        $set: {
+          "rounds.$[round].pairings.$[pairing].game": match._id,
+        },
+      },
+      {
+        arrayFilters: [
+          { "round.roundNumber": tournament.currentRound },
+          { "pairing._id": pairing._id, "pairing.game": null },
+        ],
+      }
+    );
+
+    if (updateResult.modifiedCount === 0) {
+      await Match.findByIdAndDelete(match._id);
+
+      const updatedTournament = await Tournament.findById(tournament._id);
+      const updatedRound = updatedTournament.rounds.find(
+        (round) => round.roundNumber === tournament.currentRound
+      );
+      const updatedPairing = updatedRound.pairings.id(pairing._id);
+
+      return res.status(200).json({
+        matchId: updatedPairing.game,
+      });
+    }
+
+    return res.status(201).json({
+      matchId: match._id,
+    });
+});
