@@ -1,0 +1,119 @@
+.admin-dashboard-page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.25rem 2rem 3rem;
+  color: var(--text-h);
+  text-align: left;
+}
+
+.admin-dashboard-page > p {
+  color: var(--text);
+  line-height: 1.55;
+  margin-bottom: 1.5rem;
+}
+
+.admin-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.admin-card {
+  min-width: 0;
+  padding: 1rem;
+  border-radius: 17px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.025);
+}
+
+:root[data-theme="dark"] .admin-card {
+  box-shadow: var(--shadow-soft);
+}
+
+.admin-card h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  color: var(--text-h);
+}
+
+.admin-card p {
+  margin: 0.35rem 0;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.admin-link-grid {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.admin-link-grid .primary-action-button,
+.admin-link-grid .secondary-action-button {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+}
+
+.admin-link-grid a {
+  overflow-wrap: anywhere;
+}
+
+/* LOADING / ERROR */
+
+.admin-page-error,
+.admin-page-loading {
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 1rem;
+  border-radius: 14px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text);
+}
+
+/* SECURITY INCIDENTS */
+
+.security-incident-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.security-incident-list li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.65rem;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+}
+
+.security-incident-list strong {
+  color: var(--text-h);
+  font-size: 0.9rem;
+}
+
+.security-incident-list span {
+  color: var(--text);
+  font-size: 0.8rem;
+  word-break: break-word;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .admin-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .admin-dashboard-page {
+    padding: 1rem;
+  }
+}

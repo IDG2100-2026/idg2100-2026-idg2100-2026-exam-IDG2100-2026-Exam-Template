@@ -1,0 +1,111 @@
+.top-games {
+  width: 100%;
+  max-width: 420px;
+  padding: 0.85rem;
+  border-radius: 18px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 16px var(--shadow-soft);
+  color: var(--text-h);
+  box-sizing: border-box;
+}
+
+.top-games-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.top-games-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.2;
+  color: var(--text-h);
+}
+
+.view-all-games {
+  flex-shrink: 0;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  background: var(--success-bg);
+  color: var(--success-text);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.view-all-games:hover {
+  background: var(--surface-hover);
+}
+
+.top-games > p {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 14px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+.top-games-list {
+  display: grid;
+  gap: 0.45rem;
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top-games-item a {
+  display: block;
+  padding: 0.55rem 0.65rem;
+  border-radius: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 12px var(--shadow-soft);
+  color: var(--text-h);
+  text-decoration: none;
+  box-sizing: border-box;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.top-games-item a:hover {
+  background: var(--surface-hover);
+  transform: translateY(-1px);
+}
+
+.top-games-item strong {
+  display: block;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  color: var(--text-h);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.top-games-item .meta {
+  margin-top: 0.12rem;
+  font-size: 0.68rem;
+  line-height: 1.3;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+@media (max-width: 520px) {
+  .top-games {
+    max-width: 100%;
+    padding: 0.75rem;
+  }
+
+  .top-games-header {
+    align-items: flex-start;
+  }
+}
