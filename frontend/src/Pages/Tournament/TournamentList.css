@@ -1,0 +1,459 @@
+.tournament-page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem;
+  color: var(--text-h);
+}
+
+/* ---------------- TOP TOOLBAR ---------------- */
+
+.tournament-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+
+  margin-bottom: 2rem;
+  padding: 1rem 1.1rem;
+
+  border-radius: 18px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 16px var(--shadow-soft);
+}
+
+.toolbar-heading {
+  text-align: left;
+}
+
+.toolbar-kicker {
+  display: block;
+  margin-bottom: 0.2rem;
+
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  color: var(--text-muted);
+}
+
+.toolbar-heading h1 {
+  margin: 0;
+
+  font-size: 1.35rem;
+  line-height: 1.2;
+
+  color: var(--text-h);
+}
+
+/* ---------------- CONTROLS ---------------- */
+
+.tournament-controls {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+
+  margin: 0;
+  padding: 0;
+
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.tournament-controls label {
+  display: grid;
+  gap: 0.25rem;
+
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--text-muted);
+
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tournament-controls input,
+.tournament-controls select {
+  min-width: 190px;
+  padding: 0.55rem 0.75rem;
+
+  border-radius: 12px;
+  border: 1px solid var(--border);
+
+  background: var(--surface-alt);
+  color: var(--text-h);
+
+  font-size: 0.85rem;
+}
+
+.tournament-controls input:focus,
+.tournament-controls select:focus {
+  outline: none;
+  border-color: #c9bead;
+  box-shadow: 0 0 0 3px rgba(107, 93, 77, 0.1);
+}
+
+/* ---------------- SECTIONS ---------------- */
+
+.tournament-section {
+  margin-top: 2.25rem;
+}
+
+.section-heading {
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.section-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  color: var(--text-h);
+}
+
+.section-heading p {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.section-count {
+  min-width: 1.65rem;
+  height: 1.65rem;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--success-bg);
+  color: var(--success-text);
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+/* ---------------- COMPACT LIST ---------------- */
+
+.tournament-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
+}
+
+.tournament-card {
+  display: grid;
+  grid-template-columns: 92px minmax(220px, 1fr) 150px 82px 82px 82px minmax(180px, 260px);
+  align-items: center;
+  gap: 0.75rem;
+
+  padding: 0.65rem 0.8rem;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+
+  color: var(--text-h);
+  text-decoration: none;
+
+  box-shadow: 0 4px 12px var(--shadow-soft);
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.tournament-card:hover {
+  background: var(--surface-hover);
+  border-color: var(--border);
+  transform: translateY(-1px);
+}
+
+/* ---------------- CARD CONTENT ---------------- */
+
+.tournament-card-status {
+  min-width: 0;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: fit-content;
+  border-radius: 999px;
+
+  padding: 0.22rem 0.55rem;
+
+  font-size: 0.68rem;
+  font-weight: 800;
+
+  text-transform: capitalize;
+  letter-spacing: 0.02em;
+
+  white-space: nowrap;
+}
+
+.status-badge.upcoming {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.status-badge.ongoing {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.status-badge.finished {
+  background: var(--surface-hover);
+  color: var(--text-muted);
+}
+
+.tournament-card-main {
+  min-width: 0;
+}
+
+.tournament-card-main h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  color: var(--text-h);
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tournament-card-main p {
+  margin: 0.12rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--text);
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tournament-card-date {
+  font-size: 0.75rem;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.tournament-card-stat {
+  text-align: center;
+  padding: 0.38rem 0.45rem;
+  border-radius: 10px;
+  background: var(--surface-hover);
+}
+
+.tournament-card-stat strong {
+  display: block;
+  font-size: 0.82rem;
+  line-height: 1.1;
+  color: var(--text-h);
+}
+
+.tournament-card-stat span {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+/* ---------------- TROPHY ---------------- */
+
+.tournament-card-trophy {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+
+  padding: 0.4rem 0.5rem;
+  border-radius: 12px;
+
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+}
+
+.trophy-image,
+.trophy-placeholder {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.trophy-image {
+  object-fit: cover;
+}
+
+.trophy-placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 1.2rem;
+}
+
+.hidden-trophy-placeholder {
+  display: none;
+}
+
+.tournament-card-trophy div {
+  min-width: 0;
+}
+
+.tournament-card-trophy strong {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.15;
+  color: var(--text-h);
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tournament-card-trophy span {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.65rem;
+  line-height: 1.2;
+  color: var(--text);
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------------- BUTTONS ---------------- */
+
+.tournament-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.load-more-button,
+.show-less-button {
+  border: none;
+  border-radius: 999px;
+  padding: 0.65rem 1.25rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.load-more-button {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.load-more-button:hover {
+  transform: translateY(-2px);
+  background: var(--surface-hover);
+}
+
+.show-less-button {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.show-less-button:hover {
+  transform: translateY(-2px);
+  background: var(--surface-alt);
+}
+
+/* ---------------- STATES ---------------- */
+
+.empty-message {
+  padding: 0.9rem;
+  border-radius: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.tournament-error {
+  color: #9f1239;
+  font-weight: 700;
+}
+
+/* ---------------- RESPONSIVE ---------------- */
+
+@media (max-width: 1200px) {
+  .tournament-card {
+    grid-template-columns: 86px minmax(180px, 1fr) 135px 76px 76px 76px;
+  }
+
+  .tournament-card-trophy {
+    display: none;
+  }
+}
+
+@media (max-width: 850px) {
+  .tournament-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tournament-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tournament-controls input,
+  .tournament-controls select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .tournament-card {
+    grid-template-columns: 1fr;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .tournament-card-date,
+  .tournament-card-stat {
+    width: 100%;
+    text-align: left;
+  }
+
+  .tournament-card-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .tournament-card-trophy {
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 700px) {
+  .tournament-page {
+    padding: 1rem;
+  }
+
+  .toolbar-heading h1 {
+    font-size: 1.15rem;
+  }
+
+  .section-title-row {
+    flex-wrap: wrap;
+  }
+}

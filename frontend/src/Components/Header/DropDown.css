@@ -1,0 +1,75 @@
+.dropdown-menu {
+  position: absolute;
+  top: 120%;
+  right: 0;
+  min-width: 240px;
+  padding: 1rem;
+  background: var(--surface);
+  color: var(--text-h);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 10px 25px var(--shadow-soft);
+  box-sizing: border-box;
+}
+
+.dropdown-menu h3 {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+}
+
+.dropdown-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.dropdown-field input,
+.dropdown-button {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dropdown-button {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.5rem 0.8rem;
+  background: var(--surface-alt);
+  color: var(--text-h);
+  cursor: pointer;
+  font: inherit;
+}
+
+.dropdown-button:hover {
+  background: var(--surface-hover);
+}
+
+.color-swatches {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.color-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.color-swatch--active {
+  border-color: #1f2937;
+  outline: 2px solid white;
+  outline-offset: -4px;
+}
+
+@media (max-width: 900px) {
+  .dropdown-menu {
+    position: static;
+    width: 100%;
+    margin-top: 0.75rem;
+  }
+}
